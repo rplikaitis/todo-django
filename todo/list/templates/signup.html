@@ -1,0 +1,15 @@
+{% extends 'registration/login.html' %}
+{% load crispy_forms_tags %}
+{% block title %}Sign up{% endblock %}
+
+{% block content %}
+<form method="POST" action="">
+  {% csrf_token %}
+  {{ form | crispy }}
+  <button type="submit" class="btn btn-primary w-100 py-8 fs-4 mb-4 rounded-2">Create Account</button>
+  <div class="d-flex align-items-center justify-content-center">
+    <span class="text-dark">Already have an account?</span>
+    <a class="text-primary fw-bold ms-2" href="{% url 'login' %}">Sign In</a>
+  </div>
+</form>
+{% endblock %}

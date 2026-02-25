@@ -1,0 +1,141 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My Profile{% endblock %}
+
+{% block content %}
+<div class="py-4">
+    <div class="container-xl">
+        <!-- Page Header -->
+        <div class="page-header mb-5">
+            <div class="row align-items-center">
+                <div class="col">
+                    <h2 class="page-title">My Profile</h2>
+                </div>
+            </div>
+        </div>
+
+        <!-- Profile Section -->
+        <div class="row">
+            <!-- User Info Card -->
+            <div class="col-lg-4 mb-4">
+                <div class="card">
+                    <div class="card-body text-center">
+                        <!-- Profile Photo -->
+                        <div class="mb-4">
+                            {% if user.photo %}
+                                <img src="{{ user.photo.url }}" alt="{{ user.username }}"
+                                     class="rounded-circle" width="120" height="120">
+                            {% else %}
+                                <img src="{% static 'images/profile/default-user.jpg' %}" alt="{{ user.username }}"
+                                     class="rounded-circle" width="120" height="120">
+                            {% endif %}
+                        </div>
+
+                        <!-- User Details -->
+                        <h3 class="card-title">{{ user.username }}</h3>
+                        {% if user.first_name or user.last_name %}
+                            <p class="text-muted">{{ user.first_name }} {{ user.last_name }}</p>
+                        {% endif %}
+                        <p class="text-muted small">{{ user.email }}</p>
+
+                        <hr class="my-3">
+
+                        <!-- Account Stats -->
+                        <div class="mb-3">
+                            <span class="badge text-primary">Member since {{ user.date_joined|date:"M Y" }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Edit Form Card -->
+            <div class="col-lg-8">
+                <div class="card">
+                    <div class="card-header pb-2">
+                        <h3 class="card-title mb-0">Edit Profile</h3>
+                    </div>
+                    <form method="post" enctype="multipart/form-data" class="card-body pt-3">
+                        {% csrf_token %}
+
+                        <!-- Error Messages -->
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger" role="alert">
+                                <strong>Error!</strong>
+                                {% for error in form.non_field_errors %}
+                                    <div>{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+
+                        <!-- First Name Field -->
+                        <div class="mb-3 mt-0">
+                            <label for="id_first_name" class="form-label">First Name</label>
+                            <input type="text" name="first_name" value="{{ form.first_name.value|default:'' }}"
+                                   class="form-control{% if form.first_name.errors %} is-invalid{% endif %}"
+                                   id="id_first_name">
+                            {% if form.first_name.errors %}
+                                <div class="invalid-feedback">
+                                    {{ form.first_name.errors.0 }}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Last Name Field -->
+                        <div class="mb-3">
+                            <label for="id_last_name" class="form-label">Last Name</label>
+                            <input type="text" name="last_name" value="{{ form.last_name.value|default:'' }}"
+                                   class="form-control{% if form.last_name.errors %} is-invalid{% endif %}"
+                                   id="id_last_name">
+                            {% if form.last_name.errors %}
+                                <div class="invalid-feedback">
+                                    {{ form.last_name.errors.0 }}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Email Field -->
+                        <div class="mb-3">
+                            <label for="id_email" class="form-label">Email Address</label>
+                            <input type="email" name="email" value="{{ form.email.value|default:'' }}"
+                                   class="form-control{% if form.email.errors %} is-invalid{% endif %}"
+                                   id="id_email">
+                            {% if form.email.errors %}
+                                <div class="invalid-feedback">
+                                    {{ form.email.errors.0 }}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Profile Picture Field -->
+                        <div class="mb-3">
+                            <label for="id_photo" class="form-label">Profile Picture</label>
+                            <input type="file" name="photo" accept="image/*"
+                                   class="form-control{% if form.photo.errors %} is-invalid{% endif %}"
+                                   id="id_photo">
+                            {% if form.photo.errors %}
+                                <div class="invalid-feedback">
+                                    {{ form.photo.errors.0 }}
+                                </div>
+                            {% endif %}
+                            <div class="form-text">Upload a JPG, PNG, or GIF. It will be cropped to a square.</div>
+                        </div>
+
+                        <!-- Change Password Link -->
+                        <div class="mb-4">
+                            <a href="{% url 'password_change' %}" class="btn btn-outline-secondary">Change Password</a>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="d-flex gap-2 mt-4">
+                            <button type="submit" class="btn btn-primary">Save Changes</button>
+                            <a href="{% url 'tasks' %}" class="btn btn-secondary">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

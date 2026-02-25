@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+
+{% block title %}My Tasks{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+  <!-- Page Header -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+        <div>
+          <h1 class="mb-1 fw-bold">My Tasks</h1>
+          <p class="text-body-secondary mb-0">Manage and track all your tasks</p>
+        </div>
+        <a href="{% url 'task_create' %}" class="btn btn-primary">
+          <i class="ti ti-plus me-2"></i>Create New Task
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tasks Content -->
+  {% if tasks %}
+
+    <!-- Tasks List -->
+    <div class="row">
+      <div class="col-12">
+        {% for task in tasks %}
+        <div class="card border-0 shadow-sm mb-3 card-hover">
+          <div class="card-body">
+            <div class="row align-items-center">
+              <!-- Task Title and Created Date -->
+              <div class="col-lg-4 col-md-6 mb-3 mb-md-0">
+                <h6 class="card-title mb-2 text-truncate">{{ task.title }}</h6>
+                <p class="text-body-secondary small mb-0">
+                  <i class="ti ti-calendar me-1"></i>{{ task.date_created|date:"M d, Y H:i:s" }}
+                </p>
+              </div>
+
+              <!-- Due Date -->
+              <div class="col-lg-2 col-md-3 mb-3 mb-md-0">
+                <small class="text-body-secondary d-block">Due Date</small>
+                {% if task.due_date %}
+                  <small class="fw-600">{{ task.due_date|date:"M d, Y" }}{% if task.is_overdue and task.status != 'c' %} <span class="badge bg-danger-subtle text-danger ms-1">Overdue</span>{% endif %}</small>
+                {% else %}
+                  <small class="text-muted">No due date</small>
+                {% endif %}
+              </div>
+
+              <!-- Status Badge -->
+              <div class="col-lg-2 col-md-3 mb-3 mb-md-0 text-center">
+                <span class="badge {% if task.status == 'c' %}bg-success{% else %}bg-warning{% endif %}">
+                  {% if task.status == 'c' %}
+                    <i class="ti ti-check me-1"></i>Completed
+                  {% else %}
+                    <i class="ti ti-clock me-1"></i>In Progress
+                  {% endif %}
+                </span>
+              </div>
+
+              <!-- Action Buttons -->
+              <div class="col-lg-3 col-md-12 text-lg-end">
+                <div class="d-flex gap-2 justify-content-end flex-wrap">
+                  <a href="{% url 'task' task_id=task.pk %}" class="btn btn-sm btn-outline-primary">
+                    <i class="ti ti-eye me-1"></i>View
+                  </a>
+                  <a href="{% url 'task_edit' pk=task.pk %}" class="btn btn-sm btn-outline-secondary">
+                    <i class="ti ti-edit me-1"></i>Edit
+                  </a>
+                  <a href="{% url 'task_delete' pk=task.pk %}" class="btn btn-sm btn-outline-danger">
+                    <i class="ti ti-trash me-1"></i>Delete
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Pagination -->
+    {% if is_paginated %}
+    <div class="row mt-5">
+      <div class="col-12">
+        <nav aria-label="Page navigation">
+          <ul class="pagination justify-content-center">
+            {% if page_obj.has_previous %}
+            <li class="page-item">
+              <a class="page-link" href="?page=1">First</a>
+            </li>
+            <li class="page-item">
+              <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a>
+            </li>
+            {% endif %}
+
+            {% for num in page_obj.paginator.page_range %}
+            <li class="page-item {% if page_obj.number == num %}active{% endif %}">
+              <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+            </li>
+            {% endfor %}
+
+            {% if page_obj.has_next %}
+            <li class="page-item">
+              <a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a>
+            </li>
+            <li class="page-item">
+              <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}">Last</a>
+            </li>
+            {% endif %}
+          </ul>
+        </nav>
+      </div>
+    </div>
+    {% endif %}
+
+  {% else %}
+    <!-- Empty State -->
+    <div class="row">
+      <div class="col-12">
+        <div class="card border-0 shadow-sm">
+          <div class="card-body text-center py-5">
+            <div class="mb-4">
+              <i class="ti ti-inbox" style="font-size: 64px; color: #ccc;"></i>
+            </div>
+            <h5 class="card-title mb-2">No Tasks Yet</h5>
+            <p class="text-body-secondary mb-4">
+              You haven't created any tasks yet. Start by creating your first task to stay organized and productive.
+            </p>
+            <a href="{% url 'task_create' %}" class="btn btn-primary">
+              <i class="ti ti-plus me-2"></i>Create Your First Task
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  {% endif %}
+</div>
+
+<style>
+  .card-hover {
+    transition: all 0.3s ease;
+  }
+
+  .card-hover:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1) !important;
+  }
+
+  .text-truncate {
+    max-width: 100%;
+  }
+
+  .badge {
+    font-weight: 600;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.75rem;
+  }
+
+  .btn-sm {
+    font-size: 0.8125rem;
+    padding: 0.375rem 0.75rem;
+  }
+
+  .progress {
+    background-color: #f0f0f0;
+    border-radius: 3px;
+  }
+</style>
+{% endblock %}

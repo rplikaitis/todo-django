@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+{% load static %}
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>
+    {% if form.instance.pk %}
+        Update Task
+    {% else %}
+        Create New Task
+    {% endif %}
+  </title>
+  <link rel="shortcut icon" type="image/png" href="{% static 'images/logos/favicon.png' %}" />
+  <link rel="stylesheet" href="{% static 'css/styles.min.css' %}" />
+</head>
+
+<body>
+  <div class="page-wrapper" id="main-wrapper" data-layout="vertical" data-navbarbg="skin6" data-sidebartype="full"
+    data-sidebar-position="fixed" data-header-position="fixed">
+    <div
+      class="position-relative overflow-hidden radial-gradient min-vh-100 d-flex align-items-center justify-content-center">
+      <div class="d-flex align-items-center justify-content-center w-100">
+        <div class="row justify-content-center w-100">
+          <div class="col-md-10 col-lg-8 col-xxl-6">
+            <div class="card shadow-sm border-0">
+              <!-- Card Header -->
+              <div class="card-header d-flex align-items-center gap-2 py-4">
+                <i class="ti ti-clipboard-list fs-5"></i>
+                <h4 class="mb-0">
+                  {% if form.instance.pk %}
+                    Update Task
+                  {% else %}
+                    Create New Task
+                  {% endif %}
+                </h4>
+              </div>
+
+              <!-- Card Body -->
+              <div class="card-body p-4">
+                <form method="post" class="needs-validation" novalidate>
+                  {% csrf_token %}
+
+                  <!-- Title Field -->
+                  <div class="mb-4">
+                    <label for="id_title" class="form-label fw-semibold">
+                      <i class="ti ti-heading fs-5 me-1"></i>Task Title
+                    </label>
+                    <input
+                      type="text"
+                      class="form-control form-control-lg {% if form.title.errors %}is-invalid{% endif %}"
+                      id="id_title"
+                      name="title"
+                      value="{{ form.title.value|default:'' }}"
+                      placeholder="Enter task title"
+                      required>
+                    <div class="form-text">
+                      <small>Give your task a clear and descriptive title</small>
+                    </div>
+                    {% if form.title.errors %}
+                      <div class="invalid-feedback d-block">
+                        {{ form.title.errors.0 }}
+                      </div>
+                    {% endif %}
+                  </div>
+
+                  <!-- Description Field -->
+                  <div class="mb-4">
+                    <label for="id_description" class="form-label fw-semibold">
+                      <i class="ti ti-notes fs-5 me-1"></i>Description
+                    </label>
+                    <textarea
+                      class="form-control form-control-lg {% if form.description.errors %}is-invalid{% endif %}"
+                      id="id_description"
+                      name="description"
+                      rows="5"
+                      placeholder="Describe your task in detail"
+                      required>{{ form.description.value|default:'' }}</textarea>
+                    <div class="form-text">
+                      <small>Provide details about your task</small>
+                    </div>
+                    {% if form.description.errors %}
+                      <div class="invalid-feedback d-block">
+                        {{ form.description.errors.0 }}
+                      </div>
+                    {% endif %}
+                  </div>
+
+                  <div class="row">
+                    <div class="col-md-6 mb-4">
+                      <label for="id_status" class="form-label fw-semibold">
+                        <i class="ti ti-circle-check fs-5 me-1"></i>Status
+                      </label>
+                      <select
+                        class="form-select form-select-lg {% if form.status.errors %}is-invalid{% endif %}"
+                        id="id_status"
+                        name="status"
+                        required>
+                        {% for value, label in form.fields.status.choices %}
+                          <option value="{{ value }}" {% if form.status.value == value %}selected{% endif %}>
+                            {{ label }}
+                          </option>
+                        {% endfor %}
+                      </select>
+                      {% if form.status.errors %}
+                        <div class="invalid-feedback d-block">
+                          {{ form.status.errors.0 }}
+                        </div>
+                      {% endif %}
+                    </div>
+
+                    <!-- Due Date Field -->
+                    <div class="col-md-6 mb-4">
+                      <label for="id_due_date" class="form-label fw-semibold">
+                        <i class="ti ti-calendar fs-5 me-1"></i>Due Date
+                      </label>
+                      <input
+                        type="date"
+                        class="form-control form-control-lg {% if form.due_date.errors %}is-invalid{% endif %}"
+                        id="id_due_date"
+                        name="due_date"
+                        value="{% if form.due_date.value %}{{ form.due_date.value|date:'Y-m-d' }}{% endif %}">
+                      {% if form.due_date.errors %}
+                        <div class="invalid-feedback d-block">
+                          {{ form.due_date.errors.0 }}
+                        </div>
+                      {% endif %}
+                    </div>
+                  </div>
+
+                  <!-- Action Buttons -->
+                  <div class="d-flex gap-3 pt-3">
+                    <button type="submit" class="btn btn-primary btn-lg flex-grow-1">
+                      <i class="ti ti-check fs-5 me-2"></i>
+                      {% if form.instance.pk %}
+                        Update Task
+                      {% else %}
+                        Create Task
+                      {% endif %}
+                    </button>
+                    <a href="{% url 'tasks' %}" class="btn btn-outline-secondary btn-lg">
+                      <i class="ti ti-x fs-5 me-2"></i>Cancel
+                    </a>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="{% static 'libs/jquery/dist/jquery.min.js' %}"></script>
+  <script src="{% static 'libs/bootstrap/dist/js/bootstrap.bundle.min.js' %}"></script>
+</body>
+
+</html>
